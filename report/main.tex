@@ -1,0 +1,75 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,graphicx,caption}
+\usepackage[a4paper,margin=19mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr,titlesec}
+\titlespacing*{\section}{0pt}{9pt}{4pt}
+\setlength{\textfloatsep}{8pt}
+\setlength{\intextsep}{7pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{PhysMol}}
+\fancyhead[R]{\small Shubham Yadav -- IISERB}
+\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\newcommand{\kcal}{\mathrm{kcal\,mol^{-1}}}
+\newcommand{\funit}{\mathrm{kcal\,mol^{-1}\,\mathring{A}^{-1}}}
+\newcommand{\angstrom}{\ensuremath{\mathring{\mathrm A}}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Learning an ammonia inversion potential\\ from DFT energies and forces\par}
+\vspace{5pt}
+{\large Shubham Yadav --- IISERB\par}
+\end{center}
+\begin{abstract}
+\noindent We investigate whether derivative supervision improves the accuracy of a learned potential energy surface at a fixed number of molecular geometries. A constrained ammonia inversion scan provides 53 energy and force references at the B3LYP/6-31G(d) level. Matched symmetry-constrained radial basis models are fitted with energy-only (E) and energy--force (EF) supervision. At a budget of four geometries, EF reduces mean held-out energy MAE from 2.3567 to 0.1753~\(\kcal\) (92.56\%). These results demonstrate improved sample efficiency for the tested one-dimensional potential, not transfer to unseen molecules or reactions.
+\end{abstract}
+\section{Computational methods}
+The signed nitrogen height \(q\) above the hydrogen plane defines a constrained inversion path \(\mathbf R(q)\). We sample 53 evenly spaced configurations over \([-0.65,0.65]\)~\angstrom, holding all N--H distances at 1.012~\angstrom. Reference energies and analytical nuclear gradients are computed for neutral, gas-phase singlet ammonia using restricted Kohn--Sham DFT (B3LYP/6-31G(d), PySCF 2.11.0; SCF tolerance \(10^{-10}\) Hartree; grid level 4). The generalized force includes the full coordinate Jacobian:
+\begin{equation}
+ F_q(q)=-\frac{\mathrm d E}{\mathrm d q}=\sum_i \mathbf F_i\cdot\frac{\mathrm d\mathbf R_i}{\mathrm d q},\qquad \mathbf F_i=-\nabla_{\mathbf R_i} E.
+\end{equation}
+The regression model uses eight even Gaussian basis functions and an intercept, enforcing \(\widehat E(-q)=\widehat E(q)\). For \(x=q/q_{\max}\), the basis is \(\phi_k(q)=\tfrac12[\exp(-(x-c_k)^2/(2\sigma^2))+\exp(-(x+c_k)^2/(2\sigma^2))]\), with eight equally spaced centers \(c_k\in[0,1]\), \(\sigma=0.22\), and \(\phi_0=1\). Both models use the same training geometries, normalized loss and ridge penalty. With training-derived energy offset \(o\), scale \(s_E\), force scale \(s_F=s_E/q_{\max}\), and coefficient vector \(\mathbf w\), the objective is
+\begin{equation}
+\mathcal L=\frac1n\sum_{j=1}^{n}\left[\left(\frac{\widehat E(q_j)-E_j}{s_E}\right)^2+\lambda\left(\frac{-\widehat E'(q_j)-F_{q,j}}{s_F}\right)^2\right]+10^{-5}\sum_{k=1}^{8} w_k^2.
+\end{equation}
+Here \(\widehat E=o+s_E\mathbf w^T\boldsymbol\phi(q)\); the intercept is unpenalized, and \(\lambda=0\) (E) or \(1\) (EF).
+\section{Evaluation and results}
+Of 27 distinct absolute-coordinate groups, ten are held out. Four nested training budgets (4, 6, 9, 13) and ten paired training draws yield 80 fits per reference method. Negative coordinates are used for symmetry checks, not independent samples. The grid barrier is \(E(0)-\min_q E(q)\), evaluated on the complete scan.
+\begin{table}[!h]
+\centering\small
+\caption{Mean DFT prediction errors across ten paired draws. Each cell gives E / EF; energy and barrier units are \(\kcal\), force units are \(\funit\).}
+\begin{tabular}{rccc}
+\toprule
+Training points & Energy MAE & Force MAE & Grid barrier error\\
+\midrule
+4  & 2.3567 / \textbf{0.1753} & 32.474 / \textbf{3.112} & 2.5860 / \textbf{0.2712}\\
+6  & 0.6657 / \textbf{0.1144} & 10.756 / \textbf{1.958} & 0.2333 / \textbf{0.1565}\\
+9  & 0.2753 / \textbf{0.0864} & 4.861 / \textbf{1.498} & 0.1244 / \textbf{0.0484}\\
+13 & 0.1520 / \textbf{0.0306} & 3.169 / \textbf{0.966} & 0.0980 / \textbf{0.0146}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+EF improves both held-out metrics in 40/40 paired comparisons and barrier error in 30/40. The DFT grid barrier is 6.3980~\(\kcal\), with minima at \(|q|=0.375\)~\angstrom.
+\clearpage
+\section{Potential profile and learning curves}
+\begin{figure}[!h]
+\centering
+\includegraphics[width=.64\linewidth]{figures/01_energy_profile.png}
+\caption{DFT reference and fitted inversion potentials for six training geometries (seed 0). The planar configuration lies at \(q=0\) along the constrained path.}
+\end{figure}
+\begin{figure}[!h]
+\centering
+\includegraphics[width=.90\linewidth]{figures/03_learning_curves.png}
+\caption{Energy, generalized-force and grid-barrier errors (mean \(\pm\) sample standard deviation over ten training selections). EF improves mean error at every tested budget.}
+\end{figure}
+\section{Verification and classical comparison}
+All reference rows are finite and the dataset checksum matches. The maximum recorded off-grid finite-difference force discrepancy is \(4.31\times10^{-5}\)~\(\funit\). All 80 DFT-based model fits were independently reproduced from exported labels (maximum metric difference \(7.3\times10^{-13}\) in the reported units); five software tests passed. The electronic-structure solver was not independently rerun. MMFF94 gives a grid barrier of 6.6162~\(\kcal\) and a profile MAE of 0.2774~\(\kcal\) relative to DFT after separate minimum-energy shifts.
+\section{Limitations and future work}
+This experiment concerns one molecule, a fixed-bond constrained path and a prescribed reflection symmetry. It does not establish a Hessian-verified transition state, relaxed reaction pathway, activation free energy, experimental accuracy or transfer-learning performance. Equal geometry counts do not imply equal computational cost: EF uses additional derivative labels. Barrier evaluation uses the entire scan rather than a strictly held-out subset. I plan to extend this study to relaxed scans and vibrational verification, then investigate transfer learning: pretrain PaiNN on ANI-1x energies and forces, fine-tune on Transition1x, and compare activation-barrier errors on held-out reactions against energy-only pretraining and training from scratch. AI tools assisted the initial implementation and report preparation; the author ran the DFT workflow in Colab.
+\end{document}

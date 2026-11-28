@@ -1,0 +1,50 @@
+{
+  "reference": "RKS B3LYP/6-31G(d), gas phase, neutral singlet",
+  "reference_sha256": "73489b5cc6cd61327532e01bcf3cf92846918bcfbd782b30cea16fd223407ea4",
+  "reference_grid_barrier_kcal_mol": 6.398011471173959,
+  "reference_grid_minimum_abs_q_A": 0.375,
+  "test_indices": [
+    0,
+    3,
+    6,
+    9,
+    12,
+    15,
+    18,
+    21,
+    24,
+    25
+  ],
+  "budgets": [
+    4,
+    6,
+    9,
+    13
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "width": 0.22,
+  "centers": [
+    0.0,
+    0.14285714285714285,
+    0.2857142857142857,
+    0.42857142857142855,
+    0.5714285714285714,
+    0.7142857142857142,
+    0.8571428571428571,
+    1.0
+  ],
+  "ridge": 1e-05,
+  "lambda": 1.0,
+  "metrics_note": "Energy and force MAE use held-out nonnegative coordinates only. Grid barrier uses q=0 and minimum of the entire fixed scan. Seed variation reflects training selection, not independent molecules. No test-tuned parameters."
+}

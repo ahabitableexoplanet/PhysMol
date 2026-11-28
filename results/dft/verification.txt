@@ -1,0 +1,1 @@
+Exported DFT dataset checksum matches run.json. 53 finite rows. All 80 model fits rerun locally from exported DFT labels: max numerical metric difference 7.277e-13; model labels identical. Existing pytest suite: 5 passed. Electronic structure calculations not rerun independently.

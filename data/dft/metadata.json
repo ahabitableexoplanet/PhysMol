@@ -1,0 +1,39 @@
+{
+  "method": "RKS B3LYP/6-31G(d), gas phase, neutral singlet",
+  "software": "PySCF 2.11.0",
+  "grid_level": 4,
+  "grid_response": true,
+  "scf_tolerance_Ha": 1e-10,
+  "threads": 2,
+  "coordinate": "signed N height, fixed N-H distance, three H at 120 degrees",
+  "bond_A": 1.012,
+  "grid_points": 53,
+  "qmax_A": 0.65,
+  "energy_unit": "kcal/mol",
+  "force_unit": "kcal/mol/angstrom",
+  "elapsed_s": 152.95469628499995,
+  "python": "3.13.18",
+  "numpy": "2.4.6",
+  "finite_difference_checks": [
+    {
+      "q_A": 0.137,
+      "projected_force": 20.543149383499937,
+      "finite_difference_force": 20.543118953355588,
+      "abs_error": 3.0430144349224975e-05
+    },
+    {
+      "q_A": 0.413,
+      "projected_force": -9.711068191271442,
+      "finite_difference_force": -9.711104103189427,
+      "abs_error": 3.5911917985131936e-05
+    },
+    {
+      "q_A": -0.287,
+      "projected_force": -22.146589643629998,
+      "finite_difference_force": -22.146546507428866,
+      "abs_error": 4.313620113194361e-05
+    }
+  ],
+  "reflection_max_energy_error": 8.003553375601768e-11,
+  "reflection_max_force_error": 1.0970779840135947e-11
+}

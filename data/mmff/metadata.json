@@ -1,0 +1,35 @@
+{
+  "method": "MMFF94 molecular mechanics (NOT DFT)",
+  "software": "RDKit 2026.09.2",
+  "coordinate": "signed N height, fixed N-H distance, three H at 120 degrees",
+  "bond_A": 1.012,
+  "grid_points": 53,
+  "qmax_A": 0.65,
+  "energy_unit": "kcal/mol",
+  "force_unit": "kcal/mol/angstrom",
+  "elapsed_s": 0.041289282999969146,
+  "python": "3.13.18",
+  "numpy": "2.4.6",
+  "finite_difference_checks": [
+    {
+      "q_A": 0.137,
+      "projected_force": 21.203831503141924,
+      "finite_difference_force": 21.203829880351854,
+      "abs_error": 1.622790069433222e-06
+    },
+    {
+      "q_A": 0.413,
+      "projected_force": -10.02914765546662,
+      "finite_difference_force": -10.029152991880425,
+      "abs_error": 5.336413805068219e-06
+    },
+    {
+      "q_A": -0.287,
+      "projected_force": -22.917161021171996,
+      "finite_difference_force": -22.917157669369857,
+      "abs_error": 3.351802138951143e-06
+    }
+  ],
+  "reflection_max_energy_error": 0.0,
+  "reflection_max_force_error": 0.0
+}
